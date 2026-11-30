@@ -50,7 +50,7 @@
 
     async function forditHosszuSzoveg(szoveg) {
         const bekezdesek = String(szoveg || "")
-            .split(/\\n+/)
+            .split(/\r?\n+/)
             .map(sor => sor.trim())
             .filter(Boolean);
 
@@ -281,26 +281,10 @@
         }
     };
 
-    // A magyar felületű kereső és a gombok eseményei.
-    const kereso = apiElem("search-form");
-    if (kereso) {
-        kereso.addEventListener("submit", function (esemeny) {
-            esemeny.preventDefault();
-            window.receptekKeresese(apiElem("recipe-search").value);
-        });
-    }
-
-    const osszesGomb = apiElem("show-desserts");
-    if (osszesGomb) {
-        osszesGomb.addEventListener("click", window.desszertekBetoltese);
-    }
-
+    // A kereső és a desszertgomb eseményeit az eredeti script.js már kezeli.
     const keresoMezo = apiElem("recipe-search");
     if (keresoMezo) {
         keresoMezo.placeholder = "Keress magyarul, például: csokoládétorta, puding, sajttorta…";
     }
 
-    // Az eredeti script.js már elindította a listabetöltést; ezt a magyarított
-    // változat is elindítja, hogy biztosan a fordított kártyák jelenjenek meg.
-    window.desszertekBetoltese();
 })();
