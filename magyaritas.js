@@ -96,43 +96,6 @@
         }
     }
 
-    // Egyes nemzetközi süteménynevek tulajdonnevek, ezért a gépi fordító
-    // változatlanul hagyhatja őket. Ezekhez természetes magyar megnevezést adunk.
-    const magyarReceptnevek = {
-        "Æbleskiver": "Dán töltött fánkgolyók",
-        "Aebleskiver": "Dán töltött fánkgolyók",
-        "Alfajores": "Dél-amerikai karamellás keksz",
-        "Anzac Biscuits": "Ausztrál zabkeksz",
-        "Anzac Cookies": "Ausztrál zabkeksz",
-        "Apam balik": "Maláj töltött palacsinta",
-        "Apple & Blackberry Crumble": "Almás-szedres morzsa",
-        "Apple Frangipan Tart": "Almás-mandulás pite",
-        "Apple Pie": "Almás pite",
-        "Apple Cake": "Almatorta",
-        "Apple crumble": "Almás morzsasütemény",
-        "Apple and Blackberry Crumble": "Almás-szedres morzsa",
-        "Banana Pancakes": "Banános palacsinta",
-        "Brownies": "Csokoládés brownie",
-        "Chocolate Cake": "Csokoládétorta",
-        "Chocolate Cheesecake": "Csokoládés sajttorta",
-        "Cheesecake": "Sajttorta",
-        "Carrot Cake": "Répatorta",
-        "Coconut Cake": "Kókusztorta",
-        "Lemon Cake": "Citromtorta",
-        "Lemon Meringue Pie": "Citromos habcsókos pite",
-        "Pancakes": "Palacsinta",
-        "Strawberry Cheesecake": "Epres sajttorta",
-        "Vanilla Cake": "Vaníliatorta"
-    };
-
-    function magyarReceptnev(eredeti, forditas) {
-        const nev = String(eredeti || "").trim();
-        const kulcs = Object.keys(magyarReceptnevek).find(
-            elem => elem.toLowerCase() === nev.toLowerCase()
-        );
-        return kulcs ? magyarReceptnevek[kulcs] : forditas;
-    }
-
     // A receptek listáját magyar címekkel jeleníti meg.
     window.kartyakMegjelenitese = async function (etelek) {
         const kartyak = apiElem("api-cards");
