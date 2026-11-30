@@ -5,18 +5,13 @@
 (function () {
     "use strict";
 
-    const FORDITO_API = "https://api.mymemory.translated.net/get";
+    // Google fordító végpont: a TheMealDB angol szövegeit magyarítja.
+    const FORDITO_API = "https://translate.googleapis.com/translate_a/single";
     const forditasiGyorsitotar = new Map();
     let betoltesAzonosito = 0;
 
     function apiElem(id) {
         return document.getElementById(id);
-    }
-
-    function htmlSzoveg(szoveg) {
-        const elem = document.createElement("textarea");
-        elem.innerHTML = szoveg || "";
-        return elem.value;
     }
 
     async function forditSzoveg(szoveg, nyelvpar) {
@@ -25,21 +20,23 @@
         const kulcs = nyelvpar + ":" + eredeti;
         if (forditasiGyorsitotar.has(kulcs)) return forditasiGyorsitotar.get(kulcs);
 
+        const [forras, cel] = nyelvpar.split("|");
         const parameterek = new URLSearchParams({
-            q: eredeti.slice(0, 450),
-            langpair: nyelvpar
+            client: "gtx",
+            sl: forras,
+            tl: cel,
+            dt: "t",
+            q: eredeti.slice(0, 450)
         });
 
         try {
             const valasz = await fetch(FORDITO_API + "?" + parameterek.toString());
-            if (!valasz.ok) throw new Error("A fordítószolgáltatás nem válaszolt.");
+            if (!valasz.ok) throw new Error("A fordítószolgáltatás nem válaszolt: " + valasz.status);
             const adat = await valasz.json();
-
-            if (Number(adat.responseStatus) !== 200 || !adat.responseData || !adat.responseData.translatedText) {
-                throw new Error(adat.responseDetails || "A fordítás nem érhető el.");
-            }
-
-            const forditas = htmlSzoveg(adat.responseData.translatedText);
+            const forditas = Array.isArray(adat[0])
+                ? adat[0].map(sor => sor && sor[0] ? sor[0] : "").join("").trim()
+                : "";
+            if (!forditas) throw new Error("A fordító üres választ adott.");
             forditasiGyorsitotar.set(kulcs, forditas);
             return forditas;
         } catch (hiba) {
@@ -92,7 +89,7 @@
     function forditasiMegjegyzes() {
         const statusz = apiElem("api-status");
         if (statusz) {
-            statusz.textContent += " A magyar fordítás külső fordítószolgáltatással készül.";
+            statusz.textContent += " A magyar fordítás automatikus fordítással készül.";
         }
     }
 
