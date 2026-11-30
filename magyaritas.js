@@ -45,6 +45,19 @@
         }
     }
 
+    async function forditTomb(szovegek, nyelvpar) {
+        const eredmeny = [];
+        // Egyszerre legfeljebb 8 kérést küldünk, hogy ne terheljük túl a fordítót.
+        for (let i = 0; i < szovegek.length; i += 8) {
+            const csoport = szovegek.slice(i, i + 8);
+            const forditasok = await Promise.all(
+                csoport.map(szoveg => forditSzoveg(szoveg, nyelvpar))
+            );
+            eredmeny.push(...forditasok);
+        }
+        return eredmeny;
+    }
+
     async function forditHosszuSzoveg(szoveg) {
         const bekezdesek = String(szoveg || "")
             .split(/\r?\n+/)
@@ -111,8 +124,8 @@
         }
 
         statusz.textContent = "Receptek fordítása és betöltése…";
-        const forditottNevek = await Promise.all(
-            etelek.map(etel => forditSzoveg(etel.strMeal, "en|hu"))
+        const forditottNevek = await forditTomb(
+            etelek.map(etel => etel.strMeal), "en|hu"
         );
 
         if (aktualisBetoltes !== betoltesAzonosito) return;
